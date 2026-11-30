@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>multi-agent-pr-gatekeeper</title>
+    <style>
+        body {
+            background-color: #333;
+            color: #fff;
+            font-family: monospace;
+            margin: 0;
+            padding: 20px;
+        }
+        textarea, pre {
+            width: 100%;
+            height: 200px;
+            background-color: #444;
+            color: #fff;
+            border: none;
+            padding: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #555;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>multi-agent-pr-gatekeeper</h1>
+    <p>Autonomous review agent checking automation pull requests for hard sleeps, missing assertions, and traceability IDs.</p>
+    <textarea id="input">
+def test_function():
+    time.sleep(5)  # Hard sleep
+    assert 1 == 1
+    # TICKET-1234
+    </textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+    <script>
+        const input = document.getElementById('input');
+        const runButton = document.getElementById('run');
+        const output = document.getElementById('output');
+
+        function checkHardSleeps(pr) {
+            return pr.code_lines.some(line => line.includes('time.sleep'));
+        }
+
+        function checkMissingAssertions(pr) {
+            return pr.code_lines.some(line => !line.includes('assert'));
+        }
+
+        function checkTraceabilityIds(pr) {
+            return pr.code_lines.some(line => line.includes('TICKET-'));
+        }
+
+        function demo() {
+            const samplePr = {
+                code_lines: [
+                    "def test_function():",
+                    "    time.sleep(5)",  // Hard sleep
+                    "    assert 1 == 1",
+                    "    # TICKET-1234"
+                ]
+            };
+            return {
+                hard_sleeps: checkHardSleeps(samplePr),
+                missing_assertions: checkMissingAssertions(samplePr),
+                traceability_ids: checkTraceabilityIds(samplePr)
+            };
+        }
+
+        function runChecks() {
+            const pr = {
+                code_lines: input.value.split('\n')
+            };
+            const results = {
+                hard_sleeps: checkHardSleeps(pr),
+                missing_assertions: checkMissingAssertions(pr),
+                traceability_ids: checkTraceabilityIds(pr)
+            };
+            output.textContent = JSON.stringify(results, null, 2);
+        }
+
+        runButton.addEventListener('click', runChecks);
+        window.addEventListener('load', runChecks);
+    </script>
+</body>
+</html>
